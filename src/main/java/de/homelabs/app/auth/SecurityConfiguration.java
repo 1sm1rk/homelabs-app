@@ -2,6 +2,8 @@ package de.homelabs.app.auth;
 
 import java.util.LinkedHashMap;
 
+import java.util.Map;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -105,6 +107,9 @@ public class SecurityConfiguration {
             OAuth2AuthorizedClientRepository authorizedClients) {
         DefaultOAuth2AuthorizedClientManager manager =
                 new DefaultOAuth2AuthorizedClientManager(registrations, authorizedClients);
+        // The default reads request.getParameter("scope"), which consumes a form body
+        // before the proxy can forward it. No grant used here needs request attributes.
+        manager.setContextAttributesMapper(request -> Map.of());
         manager.setAuthorizedClientProvider(OAuth2AuthorizedClientProviderBuilder.builder()
                 .authorizationCode()
                 .refreshToken()

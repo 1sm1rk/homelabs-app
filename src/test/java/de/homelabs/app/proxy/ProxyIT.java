@@ -18,6 +18,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
@@ -38,10 +40,17 @@ import jakarta.servlet.http.Cookie;
 import com.sun.net.httpserver.HttpServer;
 
 import de.homelabs.app.testsupport.Logins;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import de.homelabs.app.testsupport.StubClientRegistrationRepository;
 import de.homelabs.app.testsupport.TestDatabase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -99,6 +108,9 @@ class ProxyIT extends TestDatabase {
     @Autowired
     private OAuth2AuthorizedClientRepository authorizedClients;
 
+    @Autowired
+    private OAuth2AuthorizedClientManager authorizedClientManager;
+
     private MockMvc mockMvc;
 
     private final OAuth2AuthenticationToken person = Logins.login("sub-1", "di.mueller",
@@ -140,6 +152,8 @@ class ProxyIT extends TestDatabase {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("sh-outlet")))
                 .andExpect(content().string(containsString("<div class=\"demo-root\">view</div>")))
+                // A page with content shows no state page next to it.
+                .andExpect(content().string(not(containsString("ui-state__title"))))
                 .andExpect(header().doesNotExist("X-Internal"));
 
         Seen seen = SEEN.get();
@@ -168,6 +182,24 @@ class ProxyIT extends TestDatabase {
                 .andExpect(noServiceCookie());
 
         assertThat(SEEN.get().body()).isEqualTo("title=Gr%C3%B6%C3%9Fe");
+    }
+
+    /** On a real server, reading any parameter consumes a form body; MockMvc does not show that. */
+    @Test
+    void getsTheTokenWithoutReadingRequestParameters() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        MockHttpSession session = sessionWith(token(Instant.now().plusSeconds(300)), null);
+        when(request.getSession(false)).thenReturn(session);
+        when(request.getSession()).thenReturn(session);
+
+        authorizedClientManager.authorize(OAuth2AuthorizeRequest
+                .withClientRegistrationId(StubClientRegistrationRepository.REGISTRATION_ID)
+                .principal(person)
+                .attribute(HttpServletRequest.class.getName(), request)
+                .attribute(HttpServletResponse.class.getName(), new MockHttpServletResponse())
+                .build());
+
+        verify(request, never()).getParameter(anyString());
     }
 
     @Test

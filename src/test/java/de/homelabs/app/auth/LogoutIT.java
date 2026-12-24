@@ -17,10 +17,14 @@ import de.homelabs.app.testsupport.StubClientRegistrationRepository;
 import de.homelabs.app.testsupport.TestDatabase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** The end of the session, and where its tokens live. */
@@ -42,13 +46,17 @@ class LogoutIT extends TestDatabase {
     }
 
     @Test
-    void signingOutEndsTheSessionAndReturnsToTheStart() throws Exception {
+    void signingOutEndsTheSessionHereAndAtTheProvider() throws Exception {
         MockHttpSession session = new MockHttpSession();
 
         mockMvc.perform(post("/bff/logout").session(session)
                         .with(authentication(Logins.login("sub-1", "di.mueller")))
                         .with(csrf()))
-                .andExpect(status().isFound());
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", allOf(
+                        startsWith("http://localhost:0/realms/homelabs/protocol/openid-connect/logout?"),
+                        containsString("id_token_hint="),
+                        containsString("post_logout_redirect_uri=http://localhost/"))));
 
         assertThat(session.isInvalid()).isTrue();
     }

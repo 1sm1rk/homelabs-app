@@ -33,6 +33,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- The shell is rendered server side; htmx swaps the parts that change. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
         <!-- The session gate in front of everything but the liveness probe. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -17,18 +17,20 @@ import de.homelabs.app.testsupport.StubClientRegistrationRepository;
 import de.homelabs.app.testsupport.TestDatabase;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** The signed-in person as the shell sees it, and the end of the session. */
+/** The end of the session, and where its tokens live. */
 @SpringBootTest
 @Import(StubClientRegistrationRepository.class)
-class MeAndLogoutIT extends TestDatabase {
+class LogoutIT extends TestDatabase {
 
     @Autowired
     private WebApplicationContext context;
@@ -44,30 +46,17 @@ class MeAndLogoutIT extends TestDatabase {
     }
 
     @Test
-    void describesThePersonWithTheMicroFrontendsTheirRolesGrant() throws Exception {
-        mockMvc.perform(get("/bff/me").with(authentication(Logins.login("sub-1", "di.mueller", "mfe-projects"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sub").value("sub-1"))
-                .andExpect(jsonPath("$.name").value("di.mueller"))
-                .andExpect(jsonPath("$.mfes[0]").value("projects"))
-                .andExpect(jsonPath("$.mfes.length()").value(1));
-    }
-
-    @Test
-    void listsNoMicroFrontendForAPersonWithoutRoles() throws Exception {
-        mockMvc.perform(get("/bff/me").with(authentication(Logins.login("sub-2", "guest"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.mfes.length()").value(0));
-    }
-
-    @Test
-    void signingOutEndsTheSessionWith204() throws Exception {
+    void signingOutEndsTheSessionHereAndAtTheProvider() throws Exception {
         MockHttpSession session = new MockHttpSession();
 
         mockMvc.perform(post("/bff/logout").session(session)
                         .with(authentication(Logins.login("sub-1", "di.mueller")))
                         .with(csrf()))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", allOf(
+                        startsWith("http://localhost:0/realms/homelabs/protocol/openid-connect/logout?"),
+                        containsString("id_token_hint="),
+                        containsString("post_logout_redirect_uri=http://localhost/"))));
 
         assertThat(session.isInvalid()).isTrue();
     }

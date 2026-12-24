@@ -1,0 +1,29 @@
+/* Element rules — the only place that styles bare elements. */
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(900px 480px at 12% -10%, oklch(70% .16 var(--hue) / .14), transparent 70%),
+        radial-gradient(800px 420px at 100% 0%, oklch(75% .14 calc(var(--hue) + 70) / .11), transparent 70%),
+        var(--color-bg);
+    background-attachment: fixed;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: var(--line-base);
+    -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { margin: 0; line-height: var(--line-tight); }
+p { margin: 0; }
+dialog { color: var(--color-text); }
+dialog::backdrop { background: var(--color-overlay); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
+}

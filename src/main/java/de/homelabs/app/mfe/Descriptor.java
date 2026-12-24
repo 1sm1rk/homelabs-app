@@ -1,5 +1,6 @@
 package de.homelabs.app.mfe;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -13,13 +14,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record Descriptor(
         @JsonProperty("id") String id,
         @JsonProperty("version") String version,
-        @JsonProperty("element") String element,
-        @JsonProperty("entry") String entry,
         @JsonProperty("nav") Nav nav,
+        @JsonProperty("styles") List<String> styles,
         @JsonProperty("roles") Object roles) {
 
-    /** A relative module path: plain segments only — no scheme, no leading slash, no dot segments. */
-    private static final Pattern ENTRY = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*");
+    /** A relative asset path: plain segments only — no scheme, no leading slash, no dot segments. */
+    private static final Pattern ASSET = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*");
 
     private static final Pattern ICON = Pattern.compile("[a-z][a-z0-9-]*");
 
@@ -42,19 +42,22 @@ public record Descriptor(
         if (!registeredId.equals(id)) {
             return Optional.of("id '" + id + "' does not match the registration '" + registeredId + "'");
         }
-        if (!("hl-" + registeredId).equals(element)) {
-            return Optional.of("element must be 'hl-" + registeredId + "', not '" + element + "'");
-        }
-        if (entry == null || !ENTRY.matcher(entry).matches() || entry.contains("..")) {
-            return Optional.of("entry must be a relative module path, not '" + entry + "'");
-        }
         if (nav == null || nav.label() == null || isBlank(nav.label().de()) || isBlank(nav.label().en())) {
             return Optional.of("nav.label needs a German and an English text");
+        }
+        for (String style : stylesheets()) {
+            if (style == null || !ASSET.matcher(style).matches() || style.contains("..") || !style.endsWith(".css")) {
+                return Optional.of("styles must be relative .css paths, not '" + style + "'");
+            }
         }
         if (roles != null) {
             return Optional.of("a descriptor carries no roles — access is the app's decision");
         }
         return Optional.empty();
+    }
+
+    List<String> stylesheets() {
+        return styles == null ? List.of() : styles;
     }
 
     /** The menu entry as the shell gets it: icon name checked, order defaulted. */

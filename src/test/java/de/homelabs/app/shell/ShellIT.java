@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** The single-page fallback, the open shell assets and the CSRF cookie the shell reads. */
+/** The rendered shell, the open shell assets and the CSRF cookie the shell reads. */
 @SpringBootTest
 @Import(StubClientRegistrationRepository.class)
 class ShellIT extends TestDatabase {
@@ -37,13 +37,13 @@ class ShellIT extends TestDatabase {
     }
 
     @Test
-    void servesTheShellPageForEveryPathTheShellOwns() throws Exception {
-        for (String path : new String[] { "/", "/projects", "/projects/HP-12", "/design", "/memory-browser/a/b" }) {
-            mockMvc.perform(get(path).with(authentication(Logins.login("sub-1", "di.mueller", "mfe-projects"))))
-                    .andExpect(status().isOk())
+    void servesTheShellPageForTheDesignGuideAndUnknownApplications() throws Exception {
+        for (String path : new String[] { "/design", "/memory-browser/a/b" }) {
+            mockMvc.perform(get(path).with(authentication(Logins.login("sub-1", "di.mueller"))))
                     .andExpect(content().contentTypeCompatibleWith("text/html"))
-                    .andExpect(content().string(containsString("/shell/app.js")))
-                    .andExpect(header().string("Cache-Control", "no-cache"));
+                    .andExpect(content().string(containsString("/shell/shell.js")))
+                    .andExpect(content().string(containsString("di.mueller")))
+                    .andExpect(header().string("Cache-Control", containsString("no-cache")));
         }
     }
 
@@ -51,7 +51,7 @@ class ShellIT extends TestDatabase {
     void neverServesTheShellPageUnderTheReservedSegments() throws Exception {
         for (String path : new String[] { "/bff", "/bff/unknown", "/api", "/mfe", "/shell", "/error", "/Projects" }) {
             mockMvc.perform(get(path).with(authentication(Logins.login("sub-1", "di.mueller"))))
-                    .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/shell/app.js"))));
+                    .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/shell/shell.js"))));
         }
     }
 
@@ -67,11 +67,11 @@ class ShellIT extends TestDatabase {
 
     @Test
     void servesTheShellAssetsWithoutASession() throws Exception {
-        mockMvc.perform(get("/shell/app.js")).andExpect(status().isOk())
+        mockMvc.perform(get("/shell/shell.js")).andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/javascript"));
+        mockMvc.perform(get("/shell/vendor/htmx.min.js")).andExpect(status().isOk());
         mockMvc.perform(get("/shell/ui.css")).andExpect(status().isOk());
         mockMvc.perform(get("/shell/icons.svg")).andExpect(status().isOk());
-        mockMvc.perform(get("/shell/i18n/en.json")).andExpect(status().isOk());
     }
 
 }

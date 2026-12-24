@@ -1,27 +1,23 @@
-/* ==========================================================================
-   homelabs-app — design tokens.
-   THE contract between the shell and every micro frontend: custom properties
-   inherit into shadow roots, so an MFE styles itself only through these names.
-   Calm + dense: neutral gray scale, ONE accent, status colours only for status.
-   Light by default, dark via prefers-color-scheme, manual override via
-   <html data-theme="light|dark">.
-   ========================================================================== */
-
+/* Design tokens: public, read-only for every micro frontend. */
+@layer tokens, base, ui, shell, mfe;
+@layer tokens {
 :root {
-    color-scheme: light;
+    color-scheme: dark;
+    --hue: 265;
+    --depth: 1;
 
-    /* Type — one system stack, no webfont download. Body size 14 px (dense). */
-    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* Type — one system stack, no webfont download. */
+    --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
     --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    --text-xs: 0.75rem;    /* 12 */
-    --text-sm: 0.8125rem;  /* 13 */
-    --text-md: 0.875rem;   /* 14 — body */
-    --text-lg: 1rem;       /* 16 */
-    --text-xl: 1.25rem;    /* 20 */
-    --text-2xl: 1.75rem;   /* 28 */
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-md: 0.875rem;   /* body */
+    --text-lg: 1rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.75rem;
     --weight-regular: 400;
-    --weight-medium: 500;
-    --weight-semibold: 600;
+    --weight-medium: 560;
+    --weight-semibold: 650;
     --line-tight: 1.25;
     --line-base: 1.5;
 
@@ -36,137 +32,62 @@
     --space-10: 40px;
 
     --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
+    --radius-md: 5px;
+    --radius-lg: 7px;
+    --radius-xl: 10px;
     --radius-full: 999px;
 
-    /* Sizes — every control and every row shares these heights. */
-    --control-height: 32px;
-    --control-height-sm: 26px;
-    --row-height: 32px;
-    --topbar-height: 48px;
-    --rail-width: 224px;
-    --rail-width-collapsed: 56px;
-    --icon-size: 16px;
-    --drawer-width: 440px;
-    --content-max: 1200px;
+    --control-height: 36px;
+    --control-height-sm: 29px;
+    --row-height: 60px;
+    --rail-width: 232px;
+    --rail-width-collapsed: 66px;
+    --icon-size: 18px;
+    --drawer-width: 460px;
+    --content-max: 1280px;
 
-    --motion-fast: 120ms;
-    --motion-base: 180ms;
-    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --motion-fast: 150ms;
+    --motion-base: 220ms;
+    --ease: cubic-bezier(.2, .8, .2, 1);
 
-    /* Neutral scale — 9 steps, slightly cool. */
-    --gray-50: #f8f9fa;
-    --gray-100: #f1f3f5;
-    --gray-200: #e6e8eb;
-    --gray-300: #d7dade;
-    --gray-400: #b5bac1;
-    --gray-500: #8a9099;
-    --gray-600: #646b75;
-    --gray-700: #444a53;
-    --gray-800: #2a2f36;
-    --gray-900: #16191d;
+    --color-accent: oklch(56% .18 var(--hue));
+    --color-accent-2: oklch(62% .17 calc(var(--hue) + 45));
+    --color-accent-ink: light-dark(oklch(45% .19 var(--hue)), oklch(80% .12 var(--hue)));
+    --color-accent-soft: light-dark(oklch(94% .035 var(--hue)), oklch(30% .07 var(--hue)));
+    --color-accent-text: oklch(97% .01 var(--hue));
 
-    /* The one accent — a quiet indigo-blue. */
-    --accent-500: #4f5bd5;
-    --accent-600: #4350c4;
+    /* Layers, from the bottom: sunken tray, canvas, surface. */
+    --color-bg: light-dark(oklch(96.2% .008 var(--hue)), oklch(15% .014 var(--hue)));
+    --color-surface: light-dark(oklch(99.4% .002 var(--hue)), oklch(20.5% .016 var(--hue)));
+    --color-surface-raised: var(--color-surface);
+    --color-bg-subtle: light-dark(oklch(97.4% .006 var(--hue)), oklch(24% .018 var(--hue)));
+    --color-sunken: light-dark(oklch(93.8% .01 var(--hue)), oklch(13% .014 var(--hue)));
+    --color-hover: var(--color-bg-subtle);
+    --color-selected: var(--color-accent-soft);
+    --color-border: light-dark(oklch(45% .03 var(--hue) / .11), oklch(90% .03 var(--hue) / .10));
+    --color-border-strong: light-dark(oklch(45% .03 var(--hue) / .22), oklch(90% .03 var(--hue) / .2));
+    --color-edge: light-dark(oklch(100% 0 0 / .9), oklch(100% 0 0 / .07));
+    --color-text: light-dark(oklch(23% .025 var(--hue)), oklch(95% .008 var(--hue)));
+    --color-text-muted: light-dark(oklch(50% .025 var(--hue)), oklch(72% .02 var(--hue)));
+    --color-text-subtle: light-dark(oklch(63% .02 var(--hue)), oklch(57% .02 var(--hue)));
+    --color-focus: oklch(62% .18 var(--hue) / .7);
+    --color-overlay: oklch(15% .03 var(--hue) / .45);
 
-    /* Semantic layer — the names components use. */
-    --color-bg: #ffffff;
-    --color-bg-subtle: var(--gray-50);
-    --color-surface: #ffffff;
-    --color-surface-raised: #ffffff;
-    --color-hover: var(--gray-100);
-    --color-selected: #eef0fc;
-    --color-border: var(--gray-200);
-    --color-border-strong: var(--gray-300);
-    --color-text: var(--gray-900);
-    --color-text-muted: var(--gray-600);
-    --color-text-subtle: var(--gray-500);
-    --color-accent: var(--accent-500);
-    --color-accent-hover: var(--accent-600);
-    --color-accent-text: #ffffff;
-    --color-accent-soft: rgba(79, 91, 213, 0.12);
-    --color-focus: rgba(79, 91, 213, 0.45);
-    --color-overlay: rgba(22, 25, 29, 0.32);
+    /* Status — only for status. */
+    --status-neutral: oklch(65% .03 260);
+    --status-info: oklch(68% .12 215);
+    --status-progress: oklch(62% .17 255);
+    --status-success: oklch(66% .16 155);
+    --status-warning: oklch(72% .16 70);
+    --status-danger: oklch(62% .2 25);
+    --status-danger-soft: color-mix(in oklab, var(--status-danger) 14%, var(--color-surface));
 
-    /* Status — only for status (dot + pill), never for decoration. */
-    --status-neutral: var(--gray-500);
-    --status-info: #0e9fb5;
-    --status-progress: #3b82f6;
-    --status-success: #2f9e66;
-    --status-warning: #d97706;
-    --status-danger: #d6453d;
-    --status-neutral-soft: var(--gray-100);
-    --status-info-soft: #e2f5f8;
-    --status-progress-soft: #e8f1fe;
-    --status-success-soft: #e5f5ec;
-    --status-warning-soft: #fdf0e2;
-    --status-danger-soft: #fceceb;
-
-    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-    --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
-    --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.08);
+    --color-shade: light-dark(oklch(35% .08 var(--hue) / .09), oklch(0% 0 0 / .38));
+    --shadow-sm: 0 1px 1px var(--color-shade), 0 2px 5px var(--color-shade);
+    --shadow-md: 0 1px 2px var(--color-shade), 0 6px 16px -4px var(--color-shade), 0 16px 36px -14px var(--color-shade);
+    --shadow-lg: 0 2px 6px var(--color-shade), 0 24px 64px -12px var(--color-shade);
+    --shadow-edge: inset 0 1px 0 var(--color-edge);
 }
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --color-bg: #111317;
-        --color-bg-subtle: #0c0e11;
-        --color-surface: #16191d;
-        --color-surface-raised: #1c2025;
-        --color-hover: #22262c;
-        --color-selected: #252a45;
-        --color-border: #2a2f36;
-        --color-border-strong: #383e46;
-        --color-text: #e8eaed;
-        --color-text-muted: #a2a8b1;
-        --color-text-subtle: #7d848e;
-        --color-accent: #7d87f0;
-        --color-accent-hover: #929bf4;
-        --color-accent-text: #0e1020;
-        --color-accent-soft: rgba(125, 135, 240, 0.16);
-        --color-focus: rgba(125, 135, 240, 0.5);
-        --color-overlay: rgba(0, 0, 0, 0.5);
-        --status-neutral-soft: #23272d;
-        --status-info-soft: #0f2f35;
-        --status-progress-soft: #172a45;
-        --status-success-soft: #14301f;
-        --status-warning-soft: #3a2614;
-        --status-danger-soft: #3a1b19;
-        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
-        --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
-    }
-}
-
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --color-bg: #111317;
-    --color-bg-subtle: #0c0e11;
-    --color-surface: #16191d;
-    --color-surface-raised: #1c2025;
-    --color-hover: #22262c;
-    --color-selected: #252a45;
-    --color-border: #2a2f36;
-    --color-border-strong: #383e46;
-    --color-text: #e8eaed;
-    --color-text-muted: #a2a8b1;
-    --color-text-subtle: #7d848e;
-    --color-accent: #7d87f0;
-    --color-accent-hover: #929bf4;
-    --color-accent-text: #0e1020;
-    --color-accent-soft: rgba(125, 135, 240, 0.16);
-    --color-focus: rgba(125, 135, 240, 0.5);
-    --color-overlay: rgba(0, 0, 0, 0.5);
-    --status-neutral-soft: #23272d;
-    --status-info-soft: #0f2f35;
-    --status-progress-soft: #172a45;
-    --status-success-soft: #14301f;
-    --status-warning-soft: #3a2614;
-    --status-danger-soft: #3a1b19;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="system"] { color-scheme: light dark; }
 }

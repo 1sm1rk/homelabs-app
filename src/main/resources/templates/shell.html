@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'>
+    <title>homelabs</title>
+    <link rel="icon" href="/shell/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/shell/tokens.css">
+    <link rel="stylesheet" href="/shell/base.css">
+    <link rel="stylesheet" href="/shell/ui.css">
+    <link rel="stylesheet" href="/shell/shell.css">
+    <link rel="stylesheet" th:each="style : ${styles}" th:href="${style}">
+    <script src="/shell/vendor/htmx.min.js" defer></script>
+    <script src="/shell/shell.js" type="module"></script>
+</head>
+<body hx-boost="true" hx-target="#sh-outlet" hx-swap="innerHTML show:top">
+<div class="sh-app" id="sh-app">
+    <aside class="sh-rail ui-glass">
+        <a class="sh-rail__brand" href="/">
+            <span class="ui-tile sh-rail__logo" aria-hidden="true">h</span>
+            <span class="sh-rail__label">homelabs</span>
+        </a>
+        <span class="sh-rail__caption" th:text="#{rail.modules}"></span>
+        <nav class="sh-rail__nav" th:aria-label="#{rail.label}">
+            <ul class="sh-rail__list">
+                <li th:each="mfe : ${menu}">
+                    <a class="sh-rail__link" th:href="|/${mfe.id}|" th:attr="data-sh-route=${mfe.id}" th:title="${mfe.label}">
+                        <svg class="ui-icon" aria-hidden="true"><use th:attr="href=|/shell/icons.svg#${mfe.icon}|"></use></svg>
+                        <span class="sh-rail__label" th:text="${mfe.label}"></span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="sh-rail__footer">
+            <a class="sh-rail__link" href="/design" data-sh-route="design">
+                <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#palette"></use></svg>
+                <span class="sh-rail__label">Design</span>
+            </a>
+            <button class="sh-rail__link sh-rail__toggle" type="button" id="sh-rail-toggle" aria-expanded="true">
+                <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#sidebar"></use></svg>
+                <span class="sh-rail__label" th:text="#{rail.collapse}"></span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="sh-main">
+    <header class="sh-topbar">
+        <nav id="sh-trail" th:aria-label="#{trail.label}"></nav>
+        <div class="sh-topbar__tools">
+            <div class="ui-segment" role="group" th:aria-label="#{locale.label}">
+                <button type="button" class="ui-segment__item" data-sh-locale="de" lang="de" th:aria-pressed="${#locale.language == 'de'}">DE</button>
+                <button type="button" class="ui-segment__item" data-sh-locale="en" lang="en" th:aria-pressed="${#locale.language == 'en'}">EN</button>
+            </div>
+            <div class="ui-menu-anchor">
+                <button type="button" class="ui-btn ui-btn--icon" data-ui-menu="sh-settings-menu" aria-haspopup="menu" aria-expanded="false" th:aria-label="#{settings.label}" th:title="#{settings.label}">
+                    <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#gear"></use></svg>
+                </button>
+                <div class="ui-menu" id="sh-settings-menu" role="menu" hidden>
+                    <span class="ui-menu__heading" th:text="#{theme.label}"></span>
+                    <button type="button" class="ui-menu__item" role="menuitemradio" data-sh-theme="system">
+                        <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#monitor"></use></svg>
+                        <span th:text="#{theme.system}"></span>
+                    </button>
+                    <button type="button" class="ui-menu__item" role="menuitemradio" data-sh-theme="light">
+                        <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#sun"></use></svg>
+                        <span th:text="#{theme.light}"></span>
+                    </button>
+                    <button type="button" class="ui-menu__item" role="menuitemradio" data-sh-theme="dark">
+                        <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#moon"></use></svg>
+                        <span th:text="#{theme.dark}"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="ui-menu-anchor">
+                <button type="button" class="sh-person__button" data-ui-menu="sh-person-menu" aria-haspopup="menu" aria-expanded="false">
+                    <span class="ui-avatar" aria-hidden="true" th:text="${initials}"></span>
+                    <span class="sh-person__name" th:text="${name}"></span>
+                    <svg class="ui-icon ui-icon--sm" aria-hidden="true"><use href="/shell/icons.svg#chevron-down"></use></svg>
+                </button>
+                <div class="ui-menu" id="sh-person-menu" role="menu" hidden>
+                    <form method="post" action="/bff/logout" hx-boost="false">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="ui-menu__item" role="menuitem">
+                            <svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#log-out"></use></svg>
+                            <span th:text="#{person.signOut}"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="sh-outlet" id="sh-outlet" tabindex="-1">
+        <th:block th:if="${design}"><div th:replace="~{design :: design}"></div></th:block>
+        <th:block th:if="${content != null}" th:utext="${content}"></th:block>
+        <th:block th:if="${state != null}"><th:block th:replace="~{state :: state(${state})}"></th:block></th:block>
+    </main>
+    </div>
+    <div class="ui-notice ui-notice--danger sh-offline" id="sh-offline" role="alert" th:text="#{state.offline}" hidden></div>
+</div>
+</body>
+</html>

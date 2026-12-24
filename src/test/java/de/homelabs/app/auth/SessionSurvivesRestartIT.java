@@ -54,14 +54,14 @@ class SessionSurvivesRestartIT extends TestDatabase {
                     .followRedirects(HttpClient.Redirect.NEVER)
                     .build()
                     .send(HttpRequest.newBuilder()
-                            .uri(URI.create("http://localhost:" + port + "/bff/me"))
+                            .uri(URI.create("http://localhost:" + port + "/design"))
                             .header("Cookie", "APPSESSION=" + cookie)
                             .timeout(Duration.ofSeconds(10))
                             .GET()
                             .build(), HttpResponse.BodyHandlers.ofString());
 
             assertThat(me.statusCode()).isEqualTo(200);
-            assertThat(me.body()).contains("\"sub\":\"sub-restart\"", "\"projects\"");
+            assertThat(me.body()).contains("di.mueller");
         }
     }
 

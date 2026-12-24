@@ -17,47 +17,44 @@ class DescriptorTest {
 
     private static final Nav NAV = new Nav(new Label("Projekte", "Projects"), "folder", 10);
 
-    private static Descriptor descriptor(String id, String element, String entry, Nav nav, Object roles) {
-        return new Descriptor(id, "0.3.0", element, entry, nav, roles);
+    private static Descriptor descriptor(String id, String style, Nav nav, Object roles) {
+        return new Descriptor(id, "0.3.0", nav, style == null ? null : List.of(style), roles);
     }
 
     @Test
     void acceptsAWellFormedDescriptor() {
-        assertThat(descriptor("projects", "hl-projects", "projects.js", NAV, null).problem("projects")).isEmpty();
-        assertThat(descriptor("projects", "hl-projects", "lib/v2/main.js", NAV, null).problem("projects")).isEmpty();
+        assertThat(descriptor("projects", "projects.css", NAV, null).problem("projects")).isEmpty();
+        assertThat(descriptor("projects", null, NAV, null).problem("projects")).isEmpty();
     }
 
     @Test
     void rejectsADescriptorThatClaimsAnotherIdentity() {
-        assertThat(descriptor("other", "hl-other", "x.js", NAV, null).problem("projects")).isPresent();
-        assertThat(descriptor("projects", "hl-other", "x.js", NAV, null).problem("projects")).isPresent();
-        assertThat(descriptor("projects", "projects-app", "x.js", NAV, null).problem("projects")).isPresent();
+        assertThat(descriptor("other", null, NAV, null).problem("projects")).isPresent();
     }
 
     @Test
-    void rejectsEntriesThatLeaveTheServicesMfePath() {
-        for (String entry : new String[] { null, "", "/projects.js", "../x.js", "a/../../x.js", "./x.js",
-                "https://evil.example/x.js", "//evil.example/x.js", "a//b.js", "a\\b.js", "x.js?y", "a/..x/b.js" }) {
-            assertThat(descriptor("projects", "hl-projects", entry, NAV, null).problem("projects")).as(entry).isPresent();
+    void rejectsStylesThatLeaveTheServicesMfePath() {
+        for (String style : new String[] { "", "/a.css", "../a.css", "a/../../a.css", "./a.css",
+                "https://evil.example/a.css", "//evil.example/a.css", "a//b.css", "a.js", "a.css?y" }) {
+            assertThat(descriptor("projects", style, NAV, null).problem("projects")).as(style).isPresent();
         }
     }
 
     @Test
     void needsBothMenuLabels() {
-        assertThat(descriptor("projects", "hl-projects", "x.js", null, null).problem("projects")).isPresent();
-        assertThat(descriptor("projects", "hl-projects", "x.js", new Nav(new Label("Projekte", " "), "folder", 1), null)
+        assertThat(descriptor("projects", null, null, null).problem("projects")).isPresent();
+        assertThat(descriptor("projects", null, new Nav(new Label("Projekte", " "), "folder", 1), null)
                 .problem("projects")).isPresent();
     }
 
     @Test
     void rejectsADescriptorThatBringsItsOwnRoles() {
-        assertThat(descriptor("projects", "hl-projects", "x.js", NAV, List.of("mfe-admin")).problem("projects"))
-                .isPresent();
+        assertThat(descriptor("projects", null, NAV, List.of("mfe-admin")).problem("projects")).isPresent();
     }
 
     @Test
     void fallsBackToTheGenericIconAndTheDefaultOrder() {
-        Nav nav = descriptor("projects", "hl-projects", "x.js",
+        Nav nav = descriptor("projects", null,
                 new Nav(new Label(" Projekte ", "Projects"), "<svg onload=x>", null), null).shellNav();
 
         assertThat(nav.icon()).isEqualTo(Descriptor.GENERIC_ICON);

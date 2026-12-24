@@ -19,26 +19,19 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
-import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.homelabs.app.auth.SecurityConfiguration;
 import de.homelabs.app.mfe.MfeRegistrations;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The thin same-origin proxy: {@code /mfe/{id}/**} to the service's {@code /mfe/**}
  * (bundles, no token) and {@code /api/{id}/**} to its {@code /api/**} with the session's
- * access token as Bearer. The stage-one gate has already run when a request gets here;
+ * access token as Bearer (attachment downloads). The stage-one gate has already run when a request gets here;
  * {@link ProxyRules} decides what crosses. Bodies stream in both directions.
  */
 @RestController
@@ -48,7 +41,7 @@ class ProxyController {
 
     private final MfeRegistrations registrations;
 
-    private final OAuth2AuthorizedClientManager authorizedClients;
+    private final TokenRelay tokens;
 
     private final JsonMapper json;
 
@@ -56,10 +49,10 @@ class ProxyController {
 
     private final HttpClient http;
 
-    ProxyController(MfeRegistrations registrations, OAuth2AuthorizedClientManager authorizedClients, JsonMapper json,
+    ProxyController(MfeRegistrations registrations, TokenRelay tokens, JsonMapper json,
             @Value("${app.proxy.timeout:10s}") Duration timeout) {
         this.registrations = registrations;
-        this.authorizedClients = authorizedClients;
+        this.tokens = tokens;
         this.json = json;
         this.timeout = timeout;
         this.http = HttpClient.newBuilder()
@@ -77,13 +70,8 @@ class ProxyController {
     @RequestMapping("/api/{id}/**")
     void api(@PathVariable String id, Authentication authentication, HttpServletRequest request,
             HttpServletResponse response) throws IOException {
-        Optional<String> token = accessToken(authentication, request, response);
+        Optional<String> token = tokens.accessToken(authentication, request, response);
         if (token.isEmpty()) {
-            HttpSession session = request.getSession(false);
-            if (session != null) {
-                session.invalidate();
-            }
-            SecurityContextHolder.clearContext();
             problem(response, HttpStatus.UNAUTHORIZED, "The sign-in has expired.");
             return;
         }
@@ -169,22 +157,6 @@ class ProxyController {
             }
         });
         return length > 0 ? HttpRequest.BodyPublishers.fromPublisher(stream, length) : stream;
-    }
-
-    private Optional<String> accessToken(Authentication authentication, HttpServletRequest request,
-            HttpServletResponse response) {
-        try {
-            OAuth2AuthorizedClient client = authorizedClients.authorize(OAuth2AuthorizeRequest
-                    .withClientRegistrationId(SecurityConfiguration.REGISTRATION_ID)
-                    .principal(authentication)
-                    .attribute(HttpServletRequest.class.getName(), request)
-                    .attribute(HttpServletResponse.class.getName(), response)
-                    .build());
-            return client == null ? Optional.empty() : Optional.of(client.getAccessToken().getTokenValue());
-        } catch (OAuth2AuthorizationException e) {
-            LOG.info("Token refresh for {} failed: {}", authentication.getName(), e.getError().getErrorCode());
-            return Optional.empty();
-        }
     }
 
     private static void copy(InputStream in, OutputStream out) throws IOException {

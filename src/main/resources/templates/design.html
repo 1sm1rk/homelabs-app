@@ -10,7 +10,7 @@
     <div class="ui-stack">
         <section class="ui-card"><div class="ui-card__header"><h2 class="ui-card__title">CSS contract</h2></div><div class="ui-card__body ui-prose">
             <p>Layers: <code>tokens, base, ui, shell, mfe</code>. Prefixes: <code>sh-</code> shell only, <code>ui-</code> shared, <code>&lt;mfe-id&gt;-</code> one micro frontend, <code>is-</code> state.</p>
-            <p>Behaviour hooks: <code>data-ui-open</code>, <code>data-ui-close</code>, <code>data-ui-fold</code>, <code>data-ui-parent</code>, <code>data-trail</code>.</p>
+            <p>Behaviour hooks: <code>data-ui-open</code>, <code>data-ui-close</code>, <code>data-ui-menu</code>, <code>data-ui-fold</code>, <code>data-ui-parent</code>, <code>data-ui-filter</code>, <code>data-ui-hide-done</code>, <code>data-ui-drag</code>, <code>data-ui-drop</code>, <code>data-ui-autoopen</code>, <code>data-trail</code>.</p>
         </div></section>
         <section><h2 class="ui-section-title">Buttons · .ui-btn</h2><div class="ui-toolbar">
             <button class="ui-btn ui-btn--primary" type="button">Primary</button>
@@ -25,6 +25,13 @@
             <span class="ui-pill ui-pill--success">success</span><span class="ui-pill ui-pill--danger">danger</span><span class="ui-pill ui-pill--muted">muted</span>
             <span class="ui-labels"><span class="ui-label">frontend</span><span class="ui-label">dogfood</span></span>
             <span class="ui-person"><span class="ui-avatar">DM</span>di.mueller</span>
+        </div></section>
+        <section><h2 class="ui-section-title">List rows · .ui-list .ui-row</h2><div class="ui-list">
+            <div class="ui-row ui-row--progress"><div class="ui-row__main"><span class="ui-tile ui-tone-1">HA</span><div class="ui-row__text"><div class="ui-row__title">Row title</div><div class="ui-row__sub">Second line</div></div></div></div>
+            <div class="ui-row ui-row--success"><div class="ui-row__main"><span class="ui-tile ui-tone-3">PO</span><div class="ui-row__text"><div class="ui-row__title">Row title</div><div class="ui-row__sub">Second line</div></div></div></div>
+        </div></section>
+        <section><h2 class="ui-section-title">Figures and progress · .ui-stat .ui-meter</h2><div class="ui-grid">
+            <div class="ui-card ui-card__body ui-stat"><span class="ui-muted">Open</span><span class="ui-stat__value">24</span><progress class="ui-meter" max="100" value="64"></progress></div>
         </div></section>
         <section><h2 class="ui-section-title">Tabs · .ui-tabs</h2><nav class="ui-tabs"><a class="ui-tab" href="/design" aria-current="page">Plan</a><a class="ui-tab" href="/design">Comments<span class="ui-tab__count">3</span></a></nav></section>
         <section><h2 class="ui-section-title">Table and tree · .ui-table</h2><div class="ui-card"><table class="ui-table">

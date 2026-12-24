@@ -1,9 +1,14 @@
 /* Element rules — the only place that styles bare elements. */
 @layer base {
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; }
 body {
-    background: var(--color-bg);
+    min-height: 100vh;
+    background:
+        radial-gradient(900px 480px at 12% -10%, oklch(70% .16 var(--hue) / .14), transparent 70%),
+        radial-gradient(800px 420px at 100% 0%, oklch(75% .14 calc(var(--hue) + 70) / .11), transparent 70%),
+        var(--color-bg);
+    background-attachment: fixed;
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-md);

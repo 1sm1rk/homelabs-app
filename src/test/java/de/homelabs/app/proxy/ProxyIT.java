@@ -43,6 +43,7 @@ import de.homelabs.app.testsupport.TestDatabase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -109,28 +110,95 @@ class ProxyIT extends TestDatabase {
         SEEN.set(null);
     }
 
-    // ---------- /bff/mfes ------------------------------------------------------------------
+    // ---------- the menu -----------------------------------------------------------------
 
     @Test
     void offersOnlyGrantedMicroFrontendsWhoseServiceDescribesThemCorrectly() throws Exception {
-        mockMvc.perform(get("/bff/mfes").with(authentication(person)))
+        mockMvc.perform(get("/design").with(authentication(person)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value("demo"))
-                .andExpect(jsonPath("$[0].element").value("hl-demo"))
-                .andExpect(jsonPath("$[0].entry").value("/mfe/demo/demo.js"))
-                .andExpect(jsonPath("$[0].nav.label.de").value("Demo DE"))
-                .andExpect(jsonPath("$[0].nav.label.en").value("Demo EN"))
-                .andExpect(jsonPath("$[0].nav.icon").value("list"))
-                .andExpect(jsonPath("$[0].nav.order").value(20))
-                .andExpect(jsonPath("$[0].roles").doesNotExist());
+                .andExpect(content().string(containsString("href=\"/demo\"")))
+                .andExpect(content().string(containsString("Demo DE")))
+                .andExpect(content().string(containsString("href=\"/mfe/demo/demo.css\"")))
+                .andExpect(content().string(not(containsString("href=\"/broken\""))))
+                .andExpect(content().string(not(containsString("href=\"/roles\""))))
+                .andExpect(content().string(not(containsString("href=\"/hidden\""))));
     }
 
     @Test
     void offersNothingToAPersonWithoutRoles() throws Exception {
-        mockMvc.perform(get("/bff/mfes").with(authentication(Logins.login("sub-2", "guest"))))
+        mockMvc.perform(get("/").with(authentication(Logins.login("sub-2", "guest"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(content().string(containsString("Noch keine Anwendungen")));
+    }
+
+    // ---------- views --------------------------------------------------------------------
+
+    @Test
+    void wrapsAViewIntoTheShellOnAPageNavigation() throws Exception {
+        mockMvc.perform(get("/demo/HP?tab=a").session(sessionWith(token(Instant.now().plusSeconds(300)), null))
+                        .with(authentication(person)).cookie(new Cookie("app.locale", "en")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("sh-outlet")))
+                .andExpect(content().string(containsString("<div class=\"demo-root\">view</div>")))
+                .andExpect(header().doesNotExist("X-Internal"));
+
+        Seen seen = SEEN.get();
+        assertThat(seen.path()).isEqualTo("/demo/ui/HP");
+        assertThat(seen.query()).isEqualTo("tab=a");
+        assertThat(seen.headers()).containsEntry("authorization", "Bearer access-1")
+                .containsEntry("x-base-path", "/demo").containsEntry("accept-language", "en")
+                .doesNotContainKeys("cookie", "hx-request");
+    }
+
+    @Test
+    void passesAViewThroughAloneForHtmx() throws Exception {
+        mockMvc.perform(get("/demo/HP").session(sessionWith(token(Instant.now().plusSeconds(300)), null))
+                        .with(authentication(person)).header("HX-Request", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("<div class=\"demo-root\">view</div>"));
+    }
+
+    @Test
+    void forwardsAFormWithItsBodyAndTheHtmxAnswerHeaders() throws Exception {
+        mockMvc.perform(post("/demo/form").session(sessionWith(token(Instant.now().plusSeconds(300)), null))
+                        .with(authentication(person)).with(csrfLikeTheShell()).header("HX-Request", "true")
+                        .contentType("application/x-www-form-urlencoded").content("title=Gr%C3%B6%C3%9Fe"))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string("HX-Location", "/demo/HP"))
+                .andExpect(noServiceCookie());
+
+        assertThat(SEEN.get().body()).isEqualTo("title=Gr%C3%B6%C3%9Fe");
+    }
+
+    @Test
+    void refusesAFormWithoutTheCsrfHeader() throws Exception {
+        mockMvc.perform(post("/demo/form").with(authentication(person)).header("HX-Request", "true")
+                        .contentType("application/x-www-form-urlencoded").content("title=x"))
+                .andExpect(status().isForbidden());
+        assertThat(SEEN.get()).isNull();
+    }
+
+    @Test
+    void showsAShellStateWhereAServiceHasNoPage() throws Exception {
+        MockHttpSession session = sessionWith(token(Instant.now().plusSeconds(300)), null);
+        mockMvc.perform(get("/demo/boom").session(session).with(authentication(person)))
+                .andExpect(status().isBadGateway())
+                .andExpect(content().string(containsString("ui-state--error")));
+        mockMvc.perform(get("/demo/forbidden").session(session).with(authentication(person))
+                        .header("HX-Request", "true"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(containsString("Kein Zugriff")));
+        mockMvc.perform(get("/hidden/x").session(session).with(authentication(person)))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(containsString("Seite nicht gefunden")));
+    }
+
+    @Test
+    void tellsHtmxToReloadWhenTheSignInIsOver() throws Exception {
+        mockMvc.perform(get("/demo/HP").header("HX-Request", "true"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("HX-Refresh", "true"));
+        mockMvc.perform(get("/demo/HP")).andExpect(status().isFound());
     }
 
     // ---------- stage-one gate -----------------------------------------------------------
@@ -146,7 +214,7 @@ class ProxyIT extends TestDatabase {
 
     @Test
     void answers401WithoutASession() throws Exception {
-        for (String path : List.of("/bff/mfes", "/mfe/demo/demo.js", "/api/demo/items")) {
+        for (String path : List.of("/mfe/demo/demo.js", "/api/demo/items")) {
             mockMvc.perform(get(path)).andExpect(status().isUnauthorized()).andExpect(header().doesNotExist("Location"));
         }
         assertThat(SEEN.get()).isNull();
@@ -322,6 +390,14 @@ class ProxyIT extends TestDatabase {
                             "customElements.define('hl-demo', class extends HTMLElement {});");
                 }
             }
+            case "/demo/ui/HP" -> send(exchange, 200, "text/html;charset=UTF-8", "<div class=\"demo-root\">view</div>");
+            case "/demo/ui/form" -> {
+                exchange.getResponseHeaders().add("HX-Location", "/demo/HP");
+                exchange.sendResponseHeaders(204, -1);
+                exchange.close();
+            }
+            case "/demo/ui/boom" -> json(exchange, 500, "{}");
+            case "/demo/ui/forbidden" -> json(exchange, 403, "{}");
             case "/demo/api/items" -> json(exchange, 200, "{\"ok\":true}");
             case "/demo/api/created" -> {
                 exchange.getResponseHeaders().add("Location", base("demo") + "/api/items/7");
@@ -341,8 +417,8 @@ class ProxyIT extends TestDatabase {
     }
 
     private static String descriptor(String id, String roles) {
-        return "{\"id\":\"" + id + "\",\"version\":\"1.0.0\",\"element\":\"hl-" + id + "\",\"entry\":\"" + id
-                + ".js\",\"nav\":{\"label\":{\"de\":\"Demo DE\",\"en\":\"Demo EN\"},\"icon\":\"list\",\"order\":20}"
+        return "{\"id\":\"" + id + "\",\"version\":\"1.0.0\",\"styles\":[\"" + id
+                + ".css\"],\"nav\":{\"label\":{\"de\":\"Demo DE\",\"en\":\"Demo EN\"},\"icon\":\"list\",\"order\":20}"
                 + (roles == null ? "" : ",\"roles\":" + roles) + "}";
     }
 

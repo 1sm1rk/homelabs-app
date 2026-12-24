@@ -6,18 +6,19 @@
     <title>homelabs — Anmeldung</title>
     <link rel="icon" href="/shell/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/shell/tokens.css">
-    <link rel="stylesheet" href="/shell/shell.css">
+    <link rel="stylesheet" href="/shell/base.css">
+    <link rel="stylesheet" href="/shell/ui.css">
 </head>
 <body>
 <!-- Where a failed sign-in lands (e.g. two sign-ins racing in parallel tabs):
      no session needed, no script — one way back into a fresh sign-in. -->
-<main class="state state--error">
-    <div class="state__box">
-        <div class="state__icon"><svg class="icon" aria-hidden="true"><use href="/shell/icons.svg#alert"></use></svg></div>
-        <h1 class="state__title">Die Anmeldung hat nicht geklappt</h1>
-        <p class="state__text">Meist hilft ein neuer Versuch – am besten in nur einem Tab.</p>
-        <p class="state__text" lang="en">Signing in did not work. Trying again usually helps — best in a single tab.</p>
-        <a class="state__action" href="/">Erneut anmelden · Sign in again</a>
+<main class="ui-state ui-state--error">
+    <div class="ui-state__box">
+        <div class="ui-state__icon"><svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#alert"></use></svg></div>
+        <h1 class="ui-state__title">Die Anmeldung hat nicht geklappt</h1>
+        <p class="ui-state__text">Meist hilft ein neuer Versuch – am besten in nur einem Tab.</p>
+        <p class="ui-state__text" lang="en">Signing in did not work. Trying again usually helps — best in a single tab.</p>
+        <a class="ui-state__action" href="/">Erneut anmelden · Sign in again</a>
     </div>
 </main>
 </body>

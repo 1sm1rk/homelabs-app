@@ -30,7 +30,7 @@ class CsrfCookieIT extends TestDatabase {
     @Test
     void theFirstShellAnswerCarriesAScriptReadableCsrfCookie() throws Exception {
         HttpResponse<Void> response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/shell/app.js")).build(),
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/shell/shell.js")).build(),
                 HttpResponse.BodyHandlers.discarding());
 
         assertThat(response.statusCode()).isEqualTo(200);

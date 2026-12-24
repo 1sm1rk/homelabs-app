@@ -20,9 +20,10 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
-import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import de.homelabs.app.mfe.MfeGate;
@@ -32,7 +33,7 @@ import de.homelabs.app.mfe.MfeRegistry;
  * The login gate of the backend for frontend.
  *
  * <p>Everything but the liveness probe needs a session. A page navigation without one is
- * sent to the Keycloak login; a call of the shell or a micro frontend ({@code /bff/**},
+ * sent to the Keycloak login; an htmx request or a call to ({@code /bff/**},
  * {@code /api/**}, {@code /mfe/**}) gets a plain 401 instead, because a script cannot
  * follow a login redirect — the shell turns the 401 into a full-page sign-in.
  *
@@ -79,7 +80,7 @@ public class SecurityConfiguration {
                 .logout(logout -> logout
                         .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults()
                                 .matcher(HttpMethod.POST, "/bff/logout"))
-                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT))
+                        .logoutSuccessHandler(logoutToStart())
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("APPSESSION"))
@@ -87,6 +88,12 @@ public class SecurityConfiguration {
                         .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)));
         return http.build();
+    }
+
+    private static SimpleUrlLogoutSuccessHandler logoutToStart() {
+        SimpleUrlLogoutSuccessHandler handler = new SimpleUrlLogoutSuccessHandler();
+        handler.setDefaultTargetUrl("/");
+        return handler;
     }
 
     /**
@@ -117,6 +124,11 @@ public class SecurityConfiguration {
 
     private static AuthenticationEntryPoint entryPoint() {
         LinkedHashMap<RequestMatcher, AuthenticationEntryPoint> entryPoints = new LinkedHashMap<>();
+        // htmx cannot follow a login redirect either: it is told to reload the page.
+        entryPoints.put(new RequestHeaderRequestMatcher("HX-Request"), (request, response, failure) -> {
+            response.setHeader("HX-Refresh", "true");
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        });
         entryPoints.put(scriptCalls(), new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED));
         DelegatingAuthenticationEntryPoint delegating = new DelegatingAuthenticationEntryPoint(entryPoints);
         delegating.setDefaultEntryPoint(

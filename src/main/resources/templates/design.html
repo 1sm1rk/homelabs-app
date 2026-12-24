@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="design" class="ui-page">
+    <ol class="ui-trail" data-trail data-title="Design" hidden><li class="ui-trail__item"><span aria-current="page">Design</span></li></ol>
+    <header class="ui-page-header"><div class="ui-page-header__main">
+        <h1 class="ui-page-title">Design</h1>
+        <div class="ui-page-meta">tokens.css · base.css · ui.css — the contract every micro frontend styles itself with</div>
+    </div></header>
+    <div class="ui-stack">
+        <section class="ui-card"><div class="ui-card__header"><h2 class="ui-card__title">CSS contract</h2></div><div class="ui-card__body ui-prose">
+            <p>Layers: <code>tokens, base, ui, shell, mfe</code>. Prefixes: <code>sh-</code> shell only, <code>ui-</code> shared, <code>&lt;mfe-id&gt;-</code> one micro frontend, <code>is-</code> state.</p>
+            <p>Behaviour hooks: <code>data-ui-open</code>, <code>data-ui-close</code>, <code>data-ui-fold</code>, <code>data-ui-parent</code>, <code>data-trail</code>.</p>
+        </div></section>
+        <section><h2 class="ui-section-title">Buttons · .ui-btn</h2><div class="ui-toolbar">
+            <button class="ui-btn ui-btn--primary" type="button">Primary</button>
+            <button class="ui-btn" type="button">Default</button>
+            <button class="ui-btn ui-btn--ghost" type="button">Ghost</button>
+            <button class="ui-btn ui-btn--danger" type="button">Danger</button>
+            <button class="ui-btn ui-btn--sm" type="button">Small</button>
+            <button class="ui-btn" type="button" disabled>Disabled</button>
+        </div></section>
+        <section><h2 class="ui-section-title">Status and labels · .ui-pill .ui-label</h2><div class="ui-toolbar">
+            <span class="ui-pill">todo</span><span class="ui-pill ui-pill--progress">progress</span><span class="ui-pill ui-pill--warning">warning</span>
+            <span class="ui-pill ui-pill--success">success</span><span class="ui-pill ui-pill--danger">danger</span><span class="ui-pill ui-pill--muted">muted</span>
+            <span class="ui-labels"><span class="ui-label">frontend</span><span class="ui-label">dogfood</span></span>
+            <span class="ui-person"><span class="ui-avatar">DM</span>di.mueller</span>
+        </div></section>
+        <section><h2 class="ui-section-title">Tabs · .ui-tabs</h2><nav class="ui-tabs"><a class="ui-tab" href="/design" aria-current="page">Plan</a><a class="ui-tab" href="/design">Comments<span class="ui-tab__count">3</span></a></nav></section>
+        <section><h2 class="ui-section-title">Table and tree · .ui-table</h2><div class="ui-card"><table class="ui-table">
+            <thead><tr><th>Title</th><th>Status</th><th class="ui-cell-num">Due</th></tr></thead>
+            <tbody>
+                <tr class="ui-tree-parent"><td><button class="ui-tree-toggle" type="button" data-ui-fold="demo" aria-expanded="true" aria-label="Toggle"><svg class="ui-icon" aria-hidden="true"><use href="/shell/icons.svg#chevron-right"></use></svg></button><span class="ui-ref">HA-2</span> Parent</td><td><span class="ui-pill ui-pill--progress">progress</span></td><td class="ui-cell-num ui-subtle">14.11.</td></tr>
+                <tr class="ui-tree-child" data-ui-parent="demo"><td><span class="ui-ref">HA-7</span> Child</td><td><span class="ui-pill">todo</span></td><td class="ui-cell-num ui-subtle">—</td></tr>
+            </tbody>
+        </table></div></section>
+        <section><h2 class="ui-section-title">Forms · .ui-form-grid .ui-field</h2><div class="ui-card"><div class="ui-card__body ui-form-grid">
+            <label class="ui-field"><span class="ui-field__label">Title</span><input class="ui-input" type="text" value="Shell"></label>
+            <label class="ui-field"><span class="ui-field__label">Status</span><select class="ui-select"><option>todo</option></select></label>
+            <label class="ui-field"><span class="ui-field__label">Due</span><input class="ui-input" type="date"></label>
+            <label class="ui-field"><span class="ui-field__label">Code</span><input class="ui-input" type="text" value="HP" aria-invalid="true"><span class="ui-field__error">already taken</span></label>
+            <label class="ui-field ui-field--wide"><span class="ui-field__label">Description</span><textarea class="ui-textarea"></textarea></label>
+        </div></div></section>
+        <section><h2 class="ui-section-title">Drawer and dialog · data-ui-open</h2><div class="ui-toolbar">
+            <button class="ui-btn" type="button" data-ui-open="design-drawer">Drawer</button>
+            <button class="ui-btn" type="button" data-ui-open="design-dialog">Dialog</button>
+        </div>
+            <dialog class="ui-drawer" id="design-drawer"><div class="ui-panel__header"><h2 class="ui-panel__title">Drawer</h2><button class="ui-btn ui-btn--ghost" type="button" data-ui-close>×</button></div><div class="ui-panel__body">…</div></dialog>
+            <dialog class="ui-dialog" id="design-dialog"><div class="ui-panel__header"><h2 class="ui-panel__title">Dialog</h2></div><div class="ui-panel__body">…</div><div class="ui-panel__footer"><button class="ui-btn" type="button" data-ui-close>Close</button></div></dialog>
+        </section>
+        <section><h2 class="ui-section-title">Record, feed, states</h2>
+            <dl class="ui-record"><dt>Status</dt><dd><span class="ui-pill">todo</span></dd></dl>
+            <ul class="ui-feed"><li class="ui-feed__item"><span class="ui-avatar">DM</span><div><div class="ui-feed__meta"><span class="ui-feed__author">di.mueller</span><span class="ui-feed__time">today</span></div><p class="ui-feed__text">Comment</p></div></li></ul>
+            <div class="ui-empty"><p class="ui-empty__title">Empty</p></div>
+            <div class="ui-notice ui-notice--danger" role="alert"><div>Refused<div class="ui-notice__detail">detail</div></div></div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

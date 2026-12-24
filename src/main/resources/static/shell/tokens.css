@@ -1,12 +1,6 @@
-/* ==========================================================================
-   homelabs-app — design tokens.
-   THE contract between the shell and every micro frontend: custom properties
-   inherit into shadow roots, so an MFE styles itself only through these names.
-   Calm + dense: neutral gray scale, ONE accent, status colours only for status.
-   Light by default, dark via prefers-color-scheme, manual override via
-   <html data-theme="light|dark">.
-   ========================================================================== */
-
+/* Design tokens: public, read-only for every micro frontend. */
+@layer tokens, base, ui, shell, mfe;
+@layer tokens {
 :root {
     color-scheme: light;
 
@@ -169,4 +163,5 @@
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
     --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
 }

@@ -54,15 +54,15 @@ public class MfeRegistry {
         this.json = json;
     }
 
-    /** One micro frontend as the shell mounts it. */
-    public record Mfe(String id, String element, String entry, Nav nav) {
+    /** One micro frontend as the shell shows it: menu entry and stylesheet URLs. */
+    public record Mfe(String id, Nav nav, List<String> styles) {
     }
 
     /** The micro frontends these authorities grant whose service describes them correctly, in menu order. */
     public List<Mfe> permitted(Iterable<? extends GrantedAuthority> authorities) {
         return granted(authorities).stream()
-                .flatMap(id -> descriptor(id).map(descriptor -> new Mfe(id, descriptor.element(),
-                        "/mfe/" + id + "/" + descriptor.entry(), descriptor.shellNav())).stream())
+                .flatMap(id -> descriptor(id).map(descriptor -> new Mfe(id, descriptor.shellNav(),
+                        descriptor.stylesheets().stream().map(style -> "/mfe/" + id + "/" + style).toList())).stream())
                 .sorted(Comparator.comparingInt((Mfe mfe) -> mfe.nav().order()).thenComparing(Mfe::id))
                 .toList();
     }

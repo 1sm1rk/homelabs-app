@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="state(kind)" class="ui-state" role="status" th:classappend="${kind == 'loadError'} ? 'ui-state--error'">
+    <div class="ui-state__box">
+        <div class="ui-state__icon"><svg class="ui-icon" aria-hidden="true"><use th:attr="href=|/shell/icons.svg#${kind == 'noApps' ? 'inbox' : kind == 'noAccess' ? 'lock' : kind == 'notFound' ? 'search' : 'alert'}|"></use></svg></div>
+        <h1 class="ui-state__title" th:text="#{|state.${kind}.title|}"></h1>
+        <p class="ui-state__text" th:text="#{|state.${kind}.text|}"></p>
+        <p th:if="${kind == 'loadError'}"><a class="ui-state__action" href="" hx-boost="false" th:text="#{state.loadError.retry}"></a></p>
+    </div>
+</section>
+</body>
+</html>

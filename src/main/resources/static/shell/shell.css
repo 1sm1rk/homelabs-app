@@ -1,47 +1,8 @@
-/* ==========================================================================
-   homelabs-app — shell layout: rail, topbar, outlet and the shell's own
-   states. Components that micro frontends use live in ui.css.
-   ========================================================================== */
-
-*, *::before, *::after { box-sizing: border-box; }
-
-html, body { margin: 0; height: 100%; }
-
-body {
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-sans);
-    font-size: var(--text-md);
-    line-height: var(--line-base);
-    -webkit-font-smoothing: antialiased;
-}
-
-a { color: inherit; text-decoration: none; }
-
-button { font: inherit; color: inherit; }
-
-:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
-
-.icon {
-    width: var(--icon-size);
-    height: var(--icon-size);
-    flex: none;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.icon--sm { width: 14px; height: 14px; }
-
-/* --------------------------------------------------------------------------
-   Grid: the rail spans both rows; topbar and outlet share the right column.
-   The rail's brand cell and the topbar have the same height, so the top edge
-   reads as one line.
-   -------------------------------------------------------------------------- */
-
-.app {
+/* Shell layout (prefix sh-), private to the shell. */
+@layer shell {
+.sh-offline { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 40; }
+.sh-offline[hidden] { display: none; }
+.sh-app {
     display: grid;
     grid-template-columns: var(--rail-width) minmax(0, 1fr);
     grid-template-rows: var(--topbar-height) minmax(0, 1fr);
@@ -49,13 +10,11 @@ button { font: inherit; color: inherit; }
     transition: grid-template-columns var(--motion-base) var(--ease);
 }
 
-.app[data-rail="collapsed"] { grid-template-columns: var(--rail-width-collapsed) minmax(0, 1fr); }
+.sh-app[data-rail="collapsed"] { grid-template-columns: var(--rail-width-collapsed) minmax(0, 1fr); }
 
-/* --------------------------------------------------------------------------
-   Rail
-   -------------------------------------------------------------------------- */
 
-.rail {
+
+.sh-rail {
     grid-row: 1 / 3;
     display: flex;
     flex-direction: column;
@@ -65,7 +24,7 @@ button { font: inherit; color: inherit; }
     overflow: hidden;
 }
 
-.rail__brand {
+.sh-rail__brand {
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -78,13 +37,13 @@ button { font: inherit; color: inherit; }
     white-space: nowrap;
 }
 
-.rail__logo { width: 22px; height: 22px; color: var(--color-accent); stroke-width: 2; }
+.sh-rail__logo { width: 22px; height: 22px; color: var(--color-accent); stroke-width: 2; }
 
-.rail__nav { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-2); }
+.sh-rail__nav { flex: 1; overflow-y: auto; padding: var(--space-3) var(--space-2); }
 
-.rail__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sh-rail__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 
-.rail__link {
+.sh-rail__link {
     position: relative;
     display: flex;
     align-items: center;
@@ -103,19 +62,19 @@ button { font: inherit; color: inherit; }
     transition: background var(--motion-fast), color var(--motion-fast);
 }
 
-.rail__link:hover { background: var(--color-hover); color: var(--color-text); }
+.sh-rail__link:hover { background: var(--color-hover); color: var(--color-text); }
 
-.rail__link[aria-current="page"] {
+.sh-rail__link[aria-current="page"] {
     background: var(--color-selected);
     color: var(--color-text);
     font-weight: var(--weight-medium);
 }
 
-.rail__link[aria-current="page"] .icon { color: var(--color-accent); }
+.sh-rail__link[aria-current="page"] .ui-icon { color: var(--color-accent); }
 
-.rail__label { overflow: hidden; text-overflow: ellipsis; }
+.sh-rail__label { overflow: hidden; text-overflow: ellipsis; }
 
-.rail__footer {
+.sh-rail__footer {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -123,17 +82,14 @@ button { font: inherit; color: inherit; }
     border-top: 1px solid var(--color-border);
 }
 
-.app[data-rail="collapsed"] .rail__label { display: none; }
-.app[data-rail="collapsed"] .rail__brand { padding: 0; justify-content: center; }
-.app[data-rail="collapsed"] .rail__link { justify-content: center; padding: 0; }
-.app[data-rail="collapsed"] .rail__toggle .icon { transform: scaleX(-1); }
+.sh-app[data-rail="collapsed"] .sh-rail__label { display: none; }
+.sh-app[data-rail="collapsed"] .sh-rail__brand { padding: 0; justify-content: center; }
+.sh-app[data-rail="collapsed"] .sh-rail__link { justify-content: center; padding: 0; }
+.sh-app[data-rail="collapsed"] .sh-rail__toggle .ui-icon { transform: scaleX(-1); }
 
-/* --------------------------------------------------------------------------
-   Topbar: breadcrumb trail left, tools right. No page title here — the page
-   carries its own heading.
-   -------------------------------------------------------------------------- */
 
-.topbar {
+
+.sh-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -144,37 +100,15 @@ button { font: inherit; color: inherit; }
     background: var(--color-bg);
 }
 
-.trail { min-width: 0; }
 
-.trail__list {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-md);
-    color: var(--color-text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-}
 
-.trail__item { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 
-.trail__item + .trail__item::before {
-    content: "/";
-    color: var(--color-border-strong);
-    padding: 0 var(--space-1);
-}
 
-.trail__link { border-radius: var(--radius-sm); padding: 2px var(--space-1); }
-.trail__link:hover { color: var(--color-text); background: var(--color-hover); }
 
-.trail__item:last-child { color: var(--color-text); font-weight: var(--weight-medium); overflow: hidden; text-overflow: ellipsis; }
 
-.topbar__tools { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+.sh-topbar__tools { display: flex; align-items: center; gap: var(--space-3); flex: none; }
 
-.segmented {
+.sh-segmented {
     display: inline-flex;
     padding: 2px;
     border: 1px solid var(--color-border);
@@ -182,7 +116,7 @@ button { font: inherit; color: inherit; }
     background: var(--color-bg-subtle);
 }
 
-.segmented__item {
+.sh-segmented__item {
     height: var(--control-height-sm);
     min-width: 34px;
     padding: 0 var(--space-2);
@@ -196,19 +130,19 @@ button { font: inherit; color: inherit; }
     cursor: pointer;
 }
 
-.segmented__item:hover { color: var(--color-text); }
+.sh-segmented__item:hover { color: var(--color-text); }
 
-.segmented__item[aria-pressed="true"] {
+.sh-segmented__item[aria-pressed="true"] {
     background: var(--color-surface-raised);
     color: var(--color-text);
     box-shadow: var(--shadow-sm);
 }
 
-/* Person menu */
 
-.person { position: relative; }
 
-.person__button {
+.sh-person { position: relative; }
+
+.sh-person__button {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -220,9 +154,9 @@ button { font: inherit; color: inherit; }
     cursor: pointer;
 }
 
-.person__button:hover, .person__button[aria-expanded="true"] { background: var(--color-hover); }
+.sh-person__button:hover, .sh-person__button[aria-expanded="true"] { background: var(--color-hover); }
 
-.person__avatar {
+.sh-person__avatar {
     display: grid;
     place-items: center;
     width: 24px;
@@ -235,9 +169,9 @@ button { font: inherit; color: inherit; }
     text-transform: uppercase;
 }
 
-.person__name { font-size: var(--text-md); }
+.sh-person__name { font-size: var(--text-md); }
 
-.menu {
+.sh-menu {
     position: absolute;
     right: 0;
     top: calc(100% + var(--space-1));
@@ -250,16 +184,16 @@ button { font: inherit; color: inherit; }
     box-shadow: var(--shadow-md);
 }
 
-.menu[hidden] { display: none; }
+.sh-menu[hidden] { display: none; }
 
-.menu__heading {
+.sh-menu__heading {
     display: block;
     padding: var(--space-2) var(--space-2) var(--space-1);
     font-size: var(--text-xs);
     color: var(--color-text-subtle);
 }
 
-.menu__item {
+.sh-menu__item {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -273,65 +207,19 @@ button { font: inherit; color: inherit; }
     cursor: pointer;
 }
 
-.menu__item:hover { background: var(--color-hover); }
-.menu__item[aria-checked="true"] { color: var(--color-accent); font-weight: var(--weight-medium); }
-.menu__separator { height: 1px; margin: var(--space-1) 0; background: var(--color-border); }
+.sh-menu__item:hover { background: var(--color-hover); }
+.sh-menu__item[aria-checked="true"] { color: var(--color-accent); font-weight: var(--weight-medium); }
+.sh-menu__separator { height: 1px; margin: var(--space-1) 0; background: var(--color-border); }
 
-/* --------------------------------------------------------------------------
-   Outlet: the working area a micro frontend (or the shell's own page) fills.
-   -------------------------------------------------------------------------- */
 
-.outlet { min-width: 0; overflow: auto; outline: none; }
 
-.outlet > * { display: block; }
+.sh-outlet { min-width: 0; overflow: auto; outline: none; }
 
-/* The shell's own states: centred, quiet, one sentence and at most one action. */
+.sh-outlet > * { display: block; }
 
-.state {
-    display: grid;
-    place-items: center;
-    min-height: 60vh;
-    padding: var(--space-8);
-    text-align: center;
-}
 
-.state__box { max-width: 420px; }
 
-.state__icon {
-    width: 40px;
-    height: 40px;
-    margin: 0 auto var(--space-4);
-    padding: 10px;
-    border-radius: var(--radius-lg);
-    background: var(--color-hover);
-    color: var(--color-text-muted);
-}
-
-.state__icon .icon { width: 20px; height: 20px; }
-.state--error .state__icon { background: var(--status-danger-soft); color: var(--status-danger); }
-
-.state__title { margin: 0 0 var(--space-2); font-size: var(--text-lg); font-weight: var(--weight-semibold); }
-.state__text { margin: 0; color: var(--color-text-muted); }
-.state__text + .state__text { margin-top: var(--space-2); }
-.state__action {
-    /* Button or link — both render as the same control. */
-    display: inline-flex;
-    align-items: center;
-    margin-top: var(--space-4);
-    height: var(--control-height);
-    color: var(--color-text);
-    text-decoration: none;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    font-weight: var(--weight-medium);
-    cursor: pointer;
-}
-.state__action:hover { background: var(--color-hover); }
-.state__detail { margin: var(--space-3) 0 0; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-subtle); overflow-wrap: anywhere; }
-
-.loading {
+.sh-loading {
     height: 2px;
     background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
     background-size: 40% 100%;
@@ -342,15 +230,12 @@ button { font: inherit; color: inherit; }
 @keyframes loading { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 
 @media (max-width: 720px) {
-    .app, .app[data-rail="collapsed"] { grid-template-columns: var(--rail-width-collapsed) minmax(0, 1fr); }
-    .app .rail__label { display: none; }
-    .app .rail__brand { padding: 0; justify-content: center; }
-    .app .rail__link { justify-content: center; padding: 0; }
-    .rail__toggle { display: none; }
-    .person__name { display: none; }
-    .topbar { padding-left: var(--space-4); }
+    .sh-app, .sh-app[data-rail="collapsed"] { grid-template-columns: var(--rail-width-collapsed) minmax(0, 1fr); }
+    .sh-app .sh-rail__label { display: none; }
+    .sh-app .sh-rail__brand { padding: 0; justify-content: center; }
+    .sh-app .sh-rail__link { justify-content: center; padding: 0; }
+    .sh-rail__toggle { display: none; }
+    .sh-person__name { display: none; }
+    .sh-topbar { padding-left: var(--space-4); }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; animation: none !important; }
 }

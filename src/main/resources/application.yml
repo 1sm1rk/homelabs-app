@@ -1,6 +1,13 @@
 spring:
   application:
     name: homelabs-app
+  messages:
+    fallback-to-system-locale: false
+  mvc:
+    formcontent:
+      filter:
+        # Form bodies belong to the service behind the proxy; nothing here may consume them.
+        enabled: false
   threads:
     virtual:
       enabled: true
